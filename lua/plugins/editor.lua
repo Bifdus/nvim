@@ -34,6 +34,14 @@ return {
   },
 
   {
+    "uhs-robert/sshfs.nvim",
+    event = "VeryLazy",
+    opts = {
+      lead_prefix = "<leader>h", -- default <leader>m clashes with linediff <leader>md*
+    },
+  },
+
+  {
     "nvim-lualine/lualine.nvim",
     event = "VeryLazy",
     init = function()

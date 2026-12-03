@@ -12,37 +12,34 @@ return {
       { "<leader>ony", "<cmd>Obsidian today -1<cr>", desc = "obsidian yesterday" },
       { "<leader>onb", "<cmd>Obsidian backlinks<cr>", desc = "obsidian backlinks" },
       { "<leader>onl", "<cmd>Obsidian link<cr>", desc = "obsidian link selection", mode = { "v" } },
-      { "<leader>onf", "<cmd>Obsidian follow_link<cr>", desc = "obsidian follow link" },
-      { "<leader>onN", "<cmd>Obsidian new<cr>", desc = "obsidian new permanent note" },
+      { "<leader>one", "<cmd>Obsidian extract_note<cr>", desc = "obsidian extract to fleeting note", mode = { "v" } },
+      { "<leader>onN", "<cmd>Obsidian new<cr>", desc = "obsidian new fleeting note" },
       { "<leader>onn", "<cmd>Obsidian new_from_template<cr>", desc = "obsidian new from template" },
+      {
+        "<leader>onP",
+        function()
+          require("util.obsidian").promote()
+        end,
+        desc = "obsidian promote inbox note",
+      },
+      { "<leader>onD", "<cmd>Obsidian dailies<cr>", desc = "obsidian pick daily" },
+      { "<leader>ong", "<cmd>Obsidian tags<cr>", desc = "obsidian tags" },
       { "<leader>onc", "<cmd>Obsidian toc<cr>", desc = "obsidian view TOC" },
       { "<leader>onT", "<cmd>Obsidian template<cr>", desc = "obsidian insert template" },
       { "<leader>ons", "<cmd>Obsidian search<cr>", desc = "obsidian search" },
       { "<leader>ono", "<cmd>Obsidian quick_switch<cr>", desc = "obsidian quickswitch" },
       { "<leader>onO", "<cmd>Obsidian open<cr>", desc = "obsidian open in app" },
-      {
-        "<leader>op",
-        function()
-          -- Get the current date and time in YYYYMMDD_HHMMSS format
-          local handle = io.popen("date +%Y%m%d_%H%M%S")
-          local timestamp = handle:read("*a")
-          handle:close()
-
-          -- Trim any leading/trailing whitespace that io.popen might include
-          timestamp = timestamp:gsub("^%s*(.-)%s*$", "%1")
-
-          -- Construct the desired filename
-          local filename = "pasted_image-" .. timestamp .. ".png"
-
-          -- Call Obsidian paste_img with the custom filename
-          vim.cmd("Obsidian paste_img " .. filename)
-        end,
-        desc = "Obsidian paste image from clipboard with custom name",
-      },
+      { "<leader>onp", "<cmd>Obsidian paste_img<cr>", desc = "obsidian paste image" },
     },
     opts = {
       legacy_commands = false,
+      -- `Obsidian new` and `extract_note` create fleeting notes in the Inbox
+      note = { template = "fleeting.md" },
       attachments = {
+        img_name_func = function()
+          return "pasted_image-" .. os.date("%Y%m%d_%H%M%S")
+        end,
+        confirm_img_paste = false,
         img_text_func = function(path)
           local original_name = vim.fs.basename(tostring(path))
           local modified_name = string.lower(original_name)
@@ -69,6 +66,7 @@ return {
         date_format = "%Y-%m-%d",
         alias_format = "%B %-d, %Y",
         template = "daily.md",
+        default_tags = {},
       },
 
       templates = {
@@ -76,40 +74,13 @@ return {
         date_format = "%Y-%m-%d",
         time_format = "%H:%M",
 
+        -- Templates not listed here go to `notes_subdir` (01 Notes)
         customizations = {
-          fleeting = {
-            notes_subdir = "00 Inbox",
-          },
-          literature = {
-            notes_subdir = "01 Notes",
-          },
-          permanent = {
-            notes_subdir = "01 Notes",
-          },
-          structure = {
-            notes_subdir = "01 Notes",
-          },
-          procedure = {
-            notes_subdir = "01 Notes",
-          },
-          process = {
-            notes_subdir = "01 Notes",
-          },
-          troubleshooting = {
-            notes_subdir = "00 Inbox",
-          },
-          daily = {
-            notes_subdir = "02 Dailies",
-          },
-          meeting = {
-            notes_subdir = "03 Meetings",
-          },
-          reference = {
-            notes_subdir = "01 Notes",
-          },
-          concept = {
-            notes_subdir = "01 Notes",
-          },
+          fleeting = { notes_subdir = "00 Inbox" },
+          troubleshooting = { notes_subdir = "00 Inbox" },
+          meeting = { notes_subdir = "03 Meetings" },
+          incident = { notes_subdir = "05 Incidents" },
+          analysis = { notes_subdir = "investigations" },
         },
       },
 
@@ -128,25 +99,10 @@ return {
         order = { " ", "~", "!", ">", "x" },
       },
 
-      ui = {
-        enable = false,
-        -- checkboxes = {
-        --   [" "] = { char = "", hl_group = "ObsidianTodo" },
-        --   ["x"] = { char = "", hl_group = "ObsidianDone" },
-        --   [">"] = { char = "", hl_group = "ObsidianRightArrow" },
-        --   ["~"] = { char = "󰰱", hl_group = "ObsidianTilde" },
-        --   ["!"] = { char = "", hl_group = "ObsidianImportant" },
-        -- },
-        bullets = { char = "•", hl_group = "ObsidianBullet" },
-        external_link_icon = { char = "", hl_group = "ObsidianExtLinkIcon" },
-        reference_text = { hl_group = "ObsidianRefText" },
-        highlight_text = { hl_group = "ObsidianHighlightText" },
-        tags = { hl_group = "ObsidianTag" },
-        block_ids = { hl_group = "ObsidianBlockID" },
-      },
+      -- render-markdown.nvim handles rendering
+      ui = { enable = false },
     },
   },
-
 
   -----------------------------------------------------------------------------
   -- Preview Markdown
